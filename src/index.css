@@ -1,0 +1,31 @@
+/* Reset default browser styles that cause scrollbars */
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100% !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: auto !important;
+  box-sizing: border-box;
+  border: none !important;
+  outline: none !important;
+  background-color: var(--spectrum-gray-50) !important;
+}
+
+html {
+  /* Force override of any browser defaults */
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+
+/* Debug: add red border to see what's causing overflow */
+* {
+  box-sizing: border-box;
+}
+
+/* Temporary debug borders - remove after fixing */
+/* html { border: 2px solid red !important; } */
+/* body { border: 2px solid blue !important; } */
+/* #app { border: 2px solid green !important; } */
+/* sp-theme { border: 2px solid yellow !important; } */
+/* desktop-shell { border: 2px solid purple !important; } */

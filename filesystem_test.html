@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File System API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 3px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <h1>File System Access API Test</h1>
+    
+    <div class="test-section">
+        <h2>API Support Check</h2>
+        <div id="support-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>File Picker Test</h2>
+        <button id="open-file-btn">Open Single File</button>
+        <button id="open-multiple-files-btn">Open Multiple Files</button>
+        <button id="open-image-btn">Open Image File</button>
+        <div id="file-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Directory Picker Test</h2>
+        <button id="open-directory-btn">Open Directory</button>
+        <div id="directory-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Save File Test</h2>
+        <button id="save-file-btn">Save Text File</button>
+        <div id="save-result" class="result"></div>
+    </div>
+
+    <script>
+        // Check API support
+        function checkSupport() {
+            const supportDiv = document.getElementById('support-status');
+            const features = {
+                'showOpenFilePicker': 'showOpenFilePicker' in window,
+                'showDirectoryPicker': 'showDirectoryPicker' in window,
+                'showSaveFilePicker': 'showSaveFilePicker' in window
+            };
+            
+            let html = '<h3>API Support:</h3>';
+            for (const [feature, supported] of Object.entries(features)) {
+                html += `<div>${feature}: <span style="color: ${supported ? 'green' : 'red'}">${supported ? 'Supported' : 'Not Supported'}</span></div>`;
+            }
+            supportDiv.innerHTML = html;
+
+            // Disable buttons if APIs not supported
+            if (!features.showOpenFilePicker) {
+                document.getElementById('open-file-btn').disabled = true;
+                document.getElementById('open-multiple-files-btn').disabled = true;
+                document.getElementById('open-image-btn').disabled = true;
+            }
+            if (!features.showDirectoryPicker) {
+                document.getElementById('open-directory-btn').disabled = true;
+            }
+            if (!features.showSaveFilePicker) {
+                document.getElementById('save-file-btn').disabled = true;
+            }
+        }
+
+        // Open single file
+        async function openSingleFile() {
+            try {
+                const [fileHandle] = await window.showOpenFilePicker();
+                const file = await fileHandle.getFile();
+                
+                const result = `File selected:
+Name: ${file.name}
+Size: ${file.size} bytes
+Type: ${file.type}
+Last Modified: ${new Date(file.lastModified).toLocaleString()}`;
+                
+                document.getElementById('file-result').innerHTML = result;
+                document.getElementById('file-result').className = 'result success';
+            } catch (error) {
+                document.getElementById('file-result').innerHTML = `Error: ${error.message}`;
+                document.getElementById('file-result').className = 'result error';
+            }
+        }
+
+        // Open multiple files
+        async function openMultipleFiles() {
+            try {
+                const fileHandles = await window.showOpenFilePicker({
+                    multiple: true
+                });
+                
+                let result = `${fileHandles.length} files selected:\n`;
+                for (const fileHandle of fileHandles) {
+                    const file = await fileHandle.getFile();
+                    result += `- ${file.name} (${file.size} bytes)\n`;
+                }
+                
+                document.getElementById('file-result').innerHTML = result;
+                document.getElementById('file-result').className = 'result success';
+            } catch (error) {
+                document.getElementById('file-result').innerHTML = `Error: ${error.message}`;
+                document.getElementById('file-result').className = 'result error';
+            }
+        }
+
+        // Open image file with filter
+        async function openImageFile() {
+            try {
+                const [fileHandle] = await window.showOpenFilePicker({
+                    types: [{
+                        description: 'Images',
+                        accept: {
+                            'image/*': ['.png', '.gif', '.jpeg', '.jpg']
+                        }
+                    }]
+                });
+                
+                const file = await fileHandle.getFile();
+                const result = `Image file selected:
+Name: ${file.name}
+Size: ${file.size} bytes
+Type: ${file.type}
+Last Modified: ${new Date(file.lastModified).toLocaleString()}`;
+                
+                document.getElementById('file-result').innerHTML = result;
+                document.getElementById('file-result').className = 'result success';
+            } catch (error) {
+                document.getElementById('file-result').innerHTML = `Error: ${error.message}`;
+                document.getElementById('file-result').className = 'result error';
+            }
+        }
+
+        // Open directory
+        async function openDirectory() {
+            try {
+                const directoryHandle = await window.showDirectoryPicker();
+                
+                let result = `Directory selected: ${directoryHandle.name}\n\nContents:\n`;
+                let fileCount = 0;
+                let dirCount = 0;
+                
+                for await (const [name, handle] of directoryHandle.entries()) {
+                    if (handle.kind === 'file') {
+                        const file = await handle.getFile();
+                        result += `📄 ${name} (${file.size} bytes)\n`;
+                        fileCount++;
+                    } else {
+                        result += `📁 ${name}/\n`;
+                        dirCount++;
+                    }
+                }
+                
+                result += `\nSummary: ${fileCount} files, ${dirCount} directories`;
+                
+                document.getElementById('directory-result').innerHTML = result;
+                document.getElementById('directory-result').className = 'result success';
+            } catch (error) {
+                document.getElementById('directory-result').innerHTML = `Error: ${error.message}`;
+                document.getElementById('directory-result').className = 'result error';
+            }
+        }
+
+        // Save file
+        async function saveFile() {
+            try {
+                const fileHandle = await window.showSaveFilePicker({
+                    types: [{
+                        description: 'Text files',
+                        accept: {
+                            'text/plain': ['.txt']
+                        }
+                    }]
+                });
+                
+                const writable = await fileHandle.createWritable();
+                const content = `Test file created on ${new Date().toLocaleString()}\n\nThis file was created using the File System Access API.`;
+                await writable.write(content);
+                await writable.close();
+                
+                document.getElementById('save-result').innerHTML = `File saved successfully: ${fileHandle.name}`;
+                document.getElementById('save-result').className = 'result success';
+            } catch (error) {
+                document.getElementById('save-result').innerHTML = `Error: ${error.message}`;
+                document.getElementById('save-result').className = 'result error';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('open-file-btn').addEventListener('click', openSingleFile);
+        document.getElementById('open-multiple-files-btn').addEventListener('click', openMultipleFiles);
+        document.getElementById('open-image-btn').addEventListener('click', openImageFile);
+        document.getElementById('open-directory-btn').addEventListener('click', openDirectory);
+        document.getElementById('save-file-btn').addEventListener('click', saveFile);
+
+        // Check support on load
+        checkSupport();
+    </script>
+</body>
+</html>
