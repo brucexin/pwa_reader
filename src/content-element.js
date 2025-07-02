@@ -107,7 +107,8 @@ export class ContentElement extends LitElement {
         return a.name.localeCompare(b.name);
       });
       this.openedFiles.push(folderItem);
-      // await this._tryOpenFile(folderItem.children[0].name, folderItem.children[0], folderItem);
+      // Auto-select the newly opened folder tab
+      this.selectedTabIndex = this.openedFiles.length - 1;
       this.requestUpdate();
     } else {
       alert(`No PDF files found in folder: ${folderName}`);

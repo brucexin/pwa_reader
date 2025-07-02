@@ -76,6 +76,8 @@ export class FolderViewerElement extends LitElement {
     this.files = [];
     this.items = [];
     this.selectedTabIndex = 0; // Default to the first tab
+    this._sidebarHidden = false; // Track sidebar visibility state
+    window.addEventListener('pwa-reader-toggle-sidebar', this._onToggleSidebar.bind(this));
   }
 
   async _openFile(fileIndex) {
@@ -98,6 +100,18 @@ export class FolderViewerElement extends LitElement {
       this.selectedTabIndex = 0; // Select the first tab by default
       this.requestUpdate();
     });
+  }
+
+  _onToggleSidebar() {
+    console.log('Toggle sidebar clicked');
+    // Handle sidebar toggle if needed
+    this._sidebarHidden = !this._sidebarHidden;
+    const sidebar = this.shadowRoot.querySelector('.sidebar');
+    if (sidebar) {
+      sidebar.style.display = this._sidebarHidden ? 'none' : 'block';
+    }
+    console.log('Sidebar visibility changed:', !this._sidebarHidden);
+    this.requestUpdate();
   }
 
   _onPdfLoaded(event) {
