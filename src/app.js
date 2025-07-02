@@ -37,7 +37,7 @@ window.openLocalFolder = async () => {
   window.dispatchEvent(new CustomEvent('pwa-reader-folder-opened', {
     bubbles: true,
     composed: true,
-    detail: { folderName: dirHandle.name, dirHandle }
+    detail: { folderName: dirHandle.name, folderHandle:dirHandle }
   }));
 };
 

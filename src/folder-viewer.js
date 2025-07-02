@@ -1,0 +1,162 @@
+import { LitElement, html, css } from 'lit';
+import './pdf-viewer.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-flip-horizontal.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-flip-vertical.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen-exit.js';
+
+
+export class FolderViewerElement extends LitElement {
+  static styles = css`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .folder-layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      gap: 0;
+    }
+
+    .sidebar {
+      flex: 0 0 280px;
+      min-width: 200px;
+      max-width: 400px;
+      height: 100%;
+      border-right: 1px solid var(--spectrum-global-color-gray-300);
+      overflow: hidden;
+      background-color: var(--spectrum-global-color-gray-50);
+    }
+
+    .content {
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    sp-sidenav {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    pdf-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .loading-message, .no-files-message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--spectrum-global-color-gray-600);
+      font-size: 16px;
+    }
+  `;
+
+  static properties = {
+    name: { type: String },
+    files: { type: Array },
+  };
+
+  constructor() {
+    super();
+    this.name = '';
+    this.files = [];
+    this.items = [];
+    this.selectedTabIndex = 0; // Default to the first tab
+  }
+
+  async _openFile(fileIndex) {
+    const fileHandle = this.files[fileIndex];
+    const file = await fileHandle.getFile();
+    this.items[fileIndex] = {
+      name: fileHandle.name,
+      type: 'file',
+      fileURL: URL.createObjectURL(file),
+      parent: this
+    };
+    console.log(`Opened file: ${fileHandle.name} at index ${fileIndex}`);
+  }
+
+  firstUpdated() {
+    // fill items with null values for each file
+    this.items = Array(this.files.length).fill(null);
+    this._openFile(0).then(() => {
+      console.log('Initialized folder viewer with files:', this.items);
+      this.selectedTabIndex = 0; // Select the first tab by default
+      this.requestUpdate();
+    });
+  }
+
+  _onPdfLoaded(event) {
+    console.log('PDF loaded:', event.detail);
+    // Handle PDF loaded event if needed
+  }
+
+  _onPdfError(event) {
+    console.error('PDF error:', event.detail.errorMessage);
+    // Handle PDF error event if needed
+  }
+
+  async _onSelectionChange(event) {
+    const selectedIndex = parseInt(event.target.value, 10);
+    if (!isNaN(selectedIndex) && selectedIndex >= 0 && selectedIndex < this.files.length) {
+      if(this.items[selectedIndex] == null) {
+        await this._openFile(selectedIndex);
+        console.log('Opened file:', this.files[selectedIndex].name);
+      } 
+      this.selectedTabIndex = selectedIndex;
+      console.log('Selected tab index changed to:', this.selectedTabIndex);
+      this.requestUpdate();
+    } else {
+      console.warn('Invalid selection index:', selectedIndex);
+    }
+  }
+
+  render() {
+    const focusedTab = this.items[this.selectedTabIndex];
+    console.log('Rendering folder viewer with focused tab:', focusedTab, this.selectedTabIndex);
+    
+    if(this.files[this.selectedTabIndex] == null) {
+      return html`<div class="no-files-message">No files available in this folder.</div>`;
+    } else if(focusedTab == null) {
+      return html`<div class="loading-message">Loading...</div>`;
+    }
+    
+    return html`
+      <div class="folder-layout">
+        <div class="sidebar">
+          <sp-sidenav defaultValue="0" aria-label="Folder Viewer" @change="${this._onSelectionChange}">
+            ${this.files.map((item, index) => html`
+              <sp-sidenav-item label="${item.name}" value="${index}" ?selected=${index==this.selectedTabIndex}></sp-sidenav-item>
+            `)}
+          </sp-sidenav>
+        </div>
+        <div class="content">
+          <pdf-viewer 
+            .pdfUrl="${focusedTab.fileURL}"
+            .fileName="${focusedTab.name}"
+            .currentIndex="${this.selectedTabIndex}"
+            .isActive="${this.selectedTabIndex === this.selectedTabIndex}"
+            @pdf-loaded="${this._onPdfLoaded}"
+            @pdf-error="${this._onPdfError}">
+          </pdf-viewer>
+        </div>
+      </div>
+    `;
+  }
+}
+
+customElements.define('folder-viewer', FolderViewerElement);

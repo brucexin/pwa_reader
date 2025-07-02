@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import './pdf-viewer.js';
+import './folder-viewer.js';
 
 export class ContentElement extends LitElement {
   static properties = {
@@ -105,8 +106,12 @@ export class ContentElement extends LitElement {
       folderItem.children.sort((a, b) => {
         return a.name.localeCompare(b.name);
       });
-      await this._tryOpenFile(folderItem.children[0].name, folderItem.children[0], folderItem);
+      this.openedFiles.push(folderItem);
+      // await this._tryOpenFile(folderItem.children[0].name, folderItem.children[0], folderItem);
       this.requestUpdate();
+    } else {
+      alert(`No PDF files found in folder: ${folderName}`);
+      console.warn(`No PDF files found in folder: ${folderName}`);
     }
   }
 
@@ -121,6 +126,13 @@ export class ContentElement extends LitElement {
 
   _onPdfError(event) {
     console.error('PDF error:', event.detail);
+  }
+
+  async _onFileSelected(event) {
+    const { fileName, fileHandle, parentFolder } = event.detail;
+    console.log('File selected from folder:', fileName, 'in folder:', parentFolder?.name);
+    await this._tryOpenFile(fileName, fileHandle, parentFolder);
+    this.requestUpdate();
   }
 
   render() {
@@ -145,17 +157,27 @@ export class ContentElement extends LitElement {
         
         <div class="content-area">
           ${this.openedFiles.map((entry, index) => {
-            console.log(`Rendering pdf-viewer for ${entry.name} with URL:`, entry.fileURL);
+            console.log(`Rendering content for ${entry.name} (type: ${entry.type}) with URL:`, entry.fileURL);
             return html`
               <div class="tab-content ${this.selectedTabIndex === index ? 'active' : ''}">
-                <pdf-viewer 
-                  .pdfUrl="${entry.fileURL}"
-                  .fileName="${entry.name}"
-                  .parent="${entry.parent}"
-                  .currentIndex="${index}"
-                  @pdf-loaded="${this._onPdfLoaded}"
-                  @pdf-error="${this._onPdfError}">
-                </pdf-viewer>
+                ${entry.type === 'file' ? html`
+                  <pdf-viewer 
+                    .pdfUrl="${entry.fileURL}"
+                    .fileName="${entry.name}"
+                    .currentIndex="${index}"
+                    .isActive="${this.selectedTabIndex === index}"
+                    @pdf-loaded="${this._onPdfLoaded}"
+                    @pdf-error="${this._onPdfError}">
+                  </pdf-viewer>
+                ` : entry.type === 'folder' ? html`
+                  <folder-viewer 
+                    .name="${entry.name}"
+                    .files="${entry.children}"
+                    .isActive="${this.selectedTabIndex === index}">
+                  </folder-viewer>
+                ` : html`
+                  <div>Unsupported content type: ${entry.type}</div>
+                `}
               </div>
             `;
           })}

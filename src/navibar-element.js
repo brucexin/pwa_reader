@@ -32,11 +32,17 @@ export class PWAReaderNavBar extends LocalizeElement {
     this._menuItemClicked = this.__menuItemClicked.bind(this);
     this._showFileMenu = this.__showFileMenu.bind(this);
     this._hideFileMenu = this.__hideFileMenu.bind(this);
+    this._showViewMenu = this.__showViewMenu.bind(this);
+    this._hideViewMenu = this.__hideViewMenu.bind(this);
+    this._toggleViewMenu = this.__toggleViewMenu.bind(this);
+    this._selectedMenu = "";
   }
 
   __showFileMenu() {
     const fileMenu = this.shadowRoot.getElementById('file-menu');
     fileMenu.open = true;
+    const topnav = this.shadowRoot.getElementById('top-nav');
+    console.log('File menu shown', fileMenu, topnav);
   }
 
   __hideFileMenu() {
@@ -48,6 +54,22 @@ export class PWAReaderNavBar extends LocalizeElement {
     const fileMenu = this.shadowRoot.getElementById('file-menu');
     console.log('File menu toggle', fileMenu);
     fileMenu.open = !fileMenu.open;
+  }
+
+  __showViewMenu() {
+    const viewMenu = this.shadowRoot.getElementById('view-menu');
+    viewMenu.open = true;
+  }
+
+  __hideViewMenu() {
+    const viewMenu = this.shadowRoot.getElementById('view-menu');
+    viewMenu.open = false;
+  }
+
+  __toggleViewMenu() {
+    const viewMenu = this.shadowRoot.getElementById('view-menu');
+    console.log('View menu toggle', viewMenu);
+    viewMenu.open = !viewMenu.open;
   }
 
   __menuItemClicked(event) {
@@ -69,27 +91,41 @@ export class PWAReaderNavBar extends LocalizeElement {
       //   console.log('Close file clicked');
       //   window.dispatchEvent(new CustomEvent('pwa-reader-close-file', { bubbles: true, composed: true }));
       //   break;
+      case 'toggle-fullscreen':
+        console.log('Toggle fullscreen clicked');
+        break;
+      case 'toggle-sidebar':
+        console.log('Toggle sidebar clicked');
+        window.dispatchEvent(new CustomEvent('pwa-reader-toggle-sidebar', { bubbles: true, composed: true }));
+        break;
+        case 'toggle-header':
+        console.log('Toggle header clicked');
+        window.dispatchEvent(new CustomEvent('pwa-reader-toggle-header', { bubbles: true, composed: true }));
+        break;
+      // case 'toggle-rtl':
       default:
         console.warn('Unknown menu item clicked:', menu.value);
     }
   }
 
   render() {
-    //  <sp-menu size="m" @change=${this._menuItemClicked}>
-    //       <sp-menu-item id="open-file">${msg('Open file', { 'id': 'nav-open' })}</sp-menu-item>
-    //       <sp-menu-item id="open-folder">${msg('Open Folder', { 'id': 'nav-open-folder' })}</sp-menu-item>
-    //       <sp-menu-item id="close-file">${msg('Close File', { 'id': 'nav-close-file' })}</sp-menu-item>
-    //     </sp-menu>
     return html`
     <div class="top-nav">
-      <sp-top-nav>
-        <sp-top-nav-item id="file" href="#file" @mouseenter=${this._showFileMenu} @mouseleave=${this._hideFileMenu}>${msg('File', { 'id': 'nav-file' })}</sp-top-nav-item>
-        <sp-top-nav-item href="#about">${msg('About', { 'id': 'nav-about' })}</sp-top-nav-item>
+      <sp-top-nav id="top-nav" quiet>
+        <sp-top-nav-item id="file"  @mouseenter=${this._showFileMenu} @mouseleave=${this._hideFileMenu}>${msg('File', { 'id': 'nav-file' })}</sp-top-nav-item>
+        <sp-top-nav-item id="view" @mouseenter=${this._showViewMenu} @mouseleave=${this._hideViewMenu}>${msg('View', { 'id': 'nav-view' })}</sp-top-nav-item>
       </sp-top-nav>
       <sp-popover id="file-menu" anchor="file" @mouseenter=${this._showFileMenu} @mouseleave=${this._hideFileMenu}>
         <sp-menu size="m" @change=${this._menuItemClicked}>
           <sp-menu-item value="open-file">${msg('Open file', { 'id': 'nav-open' })}</sp-menu-item>
           <sp-menu-item value="open-folder">${msg('Open Folder', { 'id': 'nav-open-folder' })}</sp-menu-item>
+        </sp-menu>
+      </sp-popover>
+      <sp-popover id="view-menu" anchor="view" @mouseenter=${this._showViewMenu} @mouseleave=${this._hideViewMenu}>
+        <sp-menu size="m" @change=${this._menuItemClicked}>
+          <sp-menu-item value="toggle-fullscreen">${msg('Toggle Fullscreen', { 'id': 'nav-toggle-fullscreen' })}</sp-menu-item>
+          <sp-menu-item value="toggle-sidebar">${msg('Toggle Sidebar', { 'id': 'nav-toggle-sidebar' })}</sp-menu-item>
+          <sp-menu-item value="toggle-header">${msg('Toggle Header', { 'id': 'nav-toggle-header' })}</sp-menu-item>
         </sp-menu>
       </sp-popover>
     </div>
