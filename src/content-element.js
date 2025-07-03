@@ -4,7 +4,9 @@ import './folder-viewer.js';
 
 export class ContentElement extends LitElement {
   static properties = {
-    selectedTabIndex: { type: Number }
+    selectedTabIndex: { type: Number },
+    isFullscreen: { type: Boolean },
+    sidebarHidden: { type: Boolean }
   };
 
   static styles = css`
@@ -49,45 +51,80 @@ export class ContentElement extends LitElement {
     console.log('content-element initialized');
     window.addEventListener('pwa-reader-file-opened', this._onFileOpened.bind(this));
     window.addEventListener('pwa-reader-folder-opened', this._onFolderOpened.bind(this));
-    window.addEventListener('pwa-reader-toggle-fullscreen', this._onToggleFullScreen.bind(this));
+    window.addEventListener('pwa-reader-toggle-sidebar', this._onToggleSidebar.bind(this));
     window.addEventListener('fullscreenchange', this._onFullscreenChange.bind(this));
     this.openedFiles = [];
     this.selectedTabIndex = 0;
     this.isFullscreen = false;
+    this.sidebarHidden = false;
+    this._boundMouseMove = this._handleMouseMove.bind(this);
   }
+
+  // connectedCallback() {
+  //   super.connectedCallback();
+  //   window.addEventListener('toggle-fullscreen', (e) => {
+  //     console.log('toggle-fullscreen event received', e);
+  //     this.fullscreen = e.detail.fullscreen;
+  //     if (this.fullscreen) {
+  //       window.addEventListener('mousemove', this._boundMouseMove);
+  //     } else {
+  //       window.removeEventListener('mousemove', this._boundMouseMove);
+  //     }
+  //     this.requestUpdate();
+  //   });
+  // }
+
+  // disconnectedCallback() {
+  //   super.disconnectedCallback();
+  //   window.removeEventListener('mousemove', this._boundMouseMove);
+  // }
+
 
   async _onFullscreenChange() {
-    if (document.fullscreenElement === null) {
-        this.isFullscreen = false;
-    }
-    
-      // set 'sp-action-group' to display: none when fullscreen
-      if (this.isFullscreen) {
-        this.classList.add('fullscreen');
-      } else {
-        this.classList.remove('fullscreen');
-      }
-      // Optionally, you can also hide the tabs when in fullscreen
-      const actionGroup = this.shadowRoot.querySelector('sp-action-group');
-      if (actionGroup) {
-        actionGroup.style.display = this.isFullscreen ? 'none' : 'flex';
-      }
-      // Update the layout to fill the screen
-      this.style.gridTemplateRows = this.isFullscreen ? '1fr' : 'auto 1fr';
-      this.style.gridTemplateColumns = this.isFullscreen ? '1fr' : 'auto 1fr';
-    
-    console.log('Fullscreen change detected', document.fullscreenElement, 
-      document.fullscreenElement === this, this.isFullscreen);
-  }
-
-  async _onToggleFullScreen() {
-    const isFullscreen = document.fullscreenElement === this;
-    if (isFullscreen) {
-      await document.exitFullscreen();
+    if (document.fullscreenElement == null) {
+      console.log('Exiting fullscreen mode');
+      this.isFullscreen = false;
     } else {
-      await this.requestFullscreen();
+      console.log('Entering fullscreen mode');
       this.isFullscreen = true;
     }
+    
+    // set 'sp-action-group' to display: none when fullscreen
+    if (this.isFullscreen) {
+      this.classList.add('fullscreen');
+      // When entering fullscreen, hide sidebar by default
+      if (!this.hasAttribute('data-sidebar-was-set')) {
+        this.sidebarHidden = true;
+        this.setAttribute('data-sidebar-was-set', 'true');
+      }
+      // Add mouse move listener for header popup
+      const contentArea = this.shadowRoot.querySelector('.content-area');
+      if (contentArea) {
+        contentArea.addEventListener('mousemove', this._boundMouseMove);
+      }
+    } else {
+      this.classList.remove('fullscreen');
+      // When exiting fullscreen, show sidebar by default
+      this.sidebarHidden = false;
+      this.removeAttribute('data-sidebar-was-set');
+      // Remove mouse move listener
+      const contentArea = this.shadowRoot.querySelector('.content-area');
+      if (contentArea) {
+        contentArea.removeEventListener('mousemove', this._boundMouseMove);
+      }
+    }
+    // Optionally, you can also hide the tabs when in fullscreen
+    const actionGroup = this.shadowRoot.querySelector('sp-action-group');
+    if (actionGroup) {
+      actionGroup.style.display = this.isFullscreen ? 'none' : 'flex';
+    }
+    // Update the layout to fill the screen
+    this.style.gridTemplateRows = this.isFullscreen ? '1fr' : 'auto 1fr';
+    this.style.gridTemplateColumns = this.isFullscreen ? '1fr' : 'auto 1fr';
+    console.log('Fullscreen change detected', document.fullscreenElement, 
+      document.fullscreenElement === null, this.isFullscreen);
+
+    this.requestUpdate(); // Force a re-render
   }
 
   async _tryOpenFile(fileName, fileHandle, parentItem) {
@@ -165,6 +202,24 @@ export class ContentElement extends LitElement {
     this.requestUpdate();
   }
 
+  _handleMouseMove(e) {
+    if (this.isFullscreen) {
+      console.log('Mouse moved in content area:', e.clientY);
+      // Check if mouse is in the top area (accounting for padding)
+      if (e.clientY >= 5 && e.clientY <= 25) {
+        window.dispatchEvent(new CustomEvent('show-header-popup'));
+      } else {
+        window.dispatchEvent(new CustomEvent('hide-header-popup'));
+      }
+    }
+  }
+
+  _onToggleSidebar() {
+    console.log('Toggle sidebar clicked in content-element');
+    this.sidebarHidden = !this.sidebarHidden;
+    console.log('Sidebar hidden state:', this.sidebarHidden);
+  }
+
   render() {
     // Get the currently selected entry
     const selectedEntry = this.openedFiles[this.selectedTabIndex];
@@ -198,6 +253,7 @@ export class ContentElement extends LitElement {
               .fileName="${selectedEntry.name}"
               .currentIndex="${this.selectedTabIndex}"
               .isActive="${true}"
+              ?fullscreen="${this.isFullscreen}"
               @pdf-loaded="${this._onPdfLoaded}"
               @pdf-error="${this._onPdfError}">
             </pdf-viewer>
@@ -205,7 +261,9 @@ export class ContentElement extends LitElement {
             <folder-viewer 
               .name="${selectedEntry.name}"
               .files="${selectedEntry.children}"
-              .isActive="${true}">
+              .isActive="${true}"
+              ?fullscreen="${this.isFullscreen}"
+              ?sidebarHidden="${this.sidebarHidden}">
             </folder-viewer>
           ` : html`
             <div>Unsupported content type: ${selectedEntry.type}</div>

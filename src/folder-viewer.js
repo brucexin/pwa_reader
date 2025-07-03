@@ -19,6 +19,20 @@ export class FolderViewerElement extends LitElement {
       position: relative;
     }
 
+    /* Hide sidebar when sidebarHidden is true */
+    :host([sidebarHidden]) .sidebar {
+      display: none;
+    }
+    
+    /* In fullscreen mode, only show sidebar when NOT hidden */
+    :host([fullscreen]) .sidebar {
+      display: none;
+    }
+    
+    :host([fullscreen]:not([sidebarHidden])) .sidebar {
+      display: block;
+    }
+
     .folder-layout {
       display: flex;
       width: 100%;
@@ -68,6 +82,8 @@ export class FolderViewerElement extends LitElement {
   static properties = {
     name: { type: String },
     files: { type: Array },
+    fullscreen: { type: Boolean, reflect: true },
+    sidebarHidden: { type: Boolean, reflect: true },
   };
 
   constructor() {
@@ -76,7 +92,8 @@ export class FolderViewerElement extends LitElement {
     this.files = [];
     this.items = [];
     this.selectedTabIndex = 0; // Default to the first tab
-    this._sidebarHidden = false; // Track sidebar visibility state
+    this.fullscreen = false;
+    this.sidebarHidden = false;
     window.addEventListener('pwa-reader-toggle-sidebar', this._onToggleSidebar.bind(this));
   }
 
@@ -103,15 +120,10 @@ export class FolderViewerElement extends LitElement {
   }
 
   _onToggleSidebar() {
-    console.log('Toggle sidebar clicked');
-    // Handle sidebar toggle if needed
-    this._sidebarHidden = !this._sidebarHidden;
-    const sidebar = this.shadowRoot.querySelector('.sidebar');
-    if (sidebar) {
-      sidebar.style.display = this._sidebarHidden ? 'none' : 'block';
-    }
-    console.log('Sidebar visibility changed:', !this._sidebarHidden);
-    this.requestUpdate();
+    console.log('Toggle sidebar clicked in folder-viewer');
+    // This should not directly handle the toggle since the state comes from parent
+    // The parent (content-element) manages the sidebarHidden state
+    console.log('Current sidebar state - fullscreen:', this.fullscreen, 'sidebarHidden:', this.sidebarHidden);
   }
 
   _onPdfLoaded(event) {
@@ -141,7 +153,7 @@ export class FolderViewerElement extends LitElement {
 
   render() {
     const focusedTab = this.items[this.selectedTabIndex];
-    console.log('Rendering folder viewer with focused tab:', focusedTab, this.selectedTabIndex);
+    console.log('Rendering folder viewer with focused tab:', focusedTab, this.selectedTabIndex, this.fullscreen);
     
     if(this.files[this.selectedTabIndex] == null) {
       return html`<div class="no-files-message">No files available in this folder.</div>`;
@@ -164,6 +176,7 @@ export class FolderViewerElement extends LitElement {
             .fileName="${focusedTab.name}"
             .currentIndex="${this.selectedTabIndex}"
             .isActive="${this.selectedTabIndex === this.selectedTabIndex}"
+            ?fullscreen="${this.fullscreen}"
             @pdf-loaded="${this._onPdfLoaded}"
             @pdf-error="${this._onPdfError}">
           </pdf-viewer>

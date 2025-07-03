@@ -51,6 +51,7 @@ export class PdfViewerElement extends LitElement {
     currentIndex: { type: Number },
     isLoading: { type: Boolean },
     isActive: { type: Boolean },
+    fullscreen: { type: Boolean, reflect: true },
   };
 
   constructor() {
@@ -61,6 +62,7 @@ export class PdfViewerElement extends LitElement {
     this.currentIndex = 0;
     this.isLoading = false;
     this.isActive = false;
+    this.fullscreen = false;
   }
 
   get viewerUrl() {

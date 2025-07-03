@@ -1,6 +1,12 @@
 import { LitElement, html, css } from 'lit';
 
 export class DesktopShell extends LitElement {
+  static properties = {
+    fullscreen: { type: Boolean },
+    headerPopupVisible: { type: Boolean },
+    headerHidden: { type: Boolean }
+  };
+
   static styles = css`
     :host {
       display: grid;
@@ -30,6 +36,22 @@ export class DesktopShell extends LitElement {
         calc(var(--swc-scale-factor) * 24px);
       transition: transform 0.3s ease-in-out;
       z-index: 1000;
+    }
+    :host(.fullscreen) .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        transform: translateY(-100%);
+        grid-area: unset;
+    }
+    :host(.fullscreen) .header.popup-visible {
+        transform: translateY(0) !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
     }
     .header.hidden {
       transform: translateY(-100%);
@@ -81,51 +103,58 @@ export class DesktopShell extends LitElement {
     super();
     console.log('DesktopShell initialized');
     this.headerHidden = false;
+    this.fullscreen = false;
+    this.headerPopupVisible = false;
+    this._hideHeaderTimeout = null;
     window.addEventListener('pwa-reader-toggle-header', this._onToggleHeader.bind(this));
+    window.addEventListener('fullscreenchange', this._onFullscreenChange.bind(this));
+    window.addEventListener('pwa-reader-toggle-fullscreen', this._onToggleFullscreen.bind(this));
+    window.addEventListener('show-header-popup', this._onShowHeaderPopup.bind(this));
+    window.addEventListener('hide-header-popup', this._onHideHeaderPopup.bind(this));
+  }
+
+  _onFullscreenChange() {
+    this.fullscreen = document.fullscreenElement !== null;
+    console.log('Desktop shell fullscreen state:', this.fullscreen);
+    
+    if (!this.fullscreen) {
+      this.headerPopupVisible = false;
+    }
+    this.requestUpdate();
+  }
+
+  async _onToggleFullscreen() {
+    if (this.fullscreen) {
+      await document.exitFullscreen();
+    } else {
+      await this.requestFullscreen();
+    }
+  }
+
+  _onShowHeaderPopup() {
+    if (this.fullscreen) {
+      this.headerPopupVisible = true;
+      if (this._hideHeaderTimeout) {
+        clearTimeout(this._hideHeaderTimeout);
+      }
+      this._hideHeaderTimeout = setTimeout(() => {
+        this.headerPopupVisible = false;
+      }, 2000);
+    }
+  }
+
+  _onHideHeaderPopup() {
+    if (this.fullscreen) {
+      if (this._hideHeaderTimeout) {
+        clearTimeout(this._hideHeaderTimeout);
+        this._hideHeaderTimeout = null;
+      }
+      this.headerPopupVisible = false;
+    }
   }
 
   firstUpdated() {
     super.firstUpdated();
-    this._setupHoverTrigger();
-  }
-
-  _setupHoverTrigger() {
-    // Listen for mouse movements at the top of the screen
-    document.addEventListener('mousemove', (event) => {
-      if (this.headerHidden && event.clientY <= 10) {
-        this._showHeader();
-      }
-    });
-
-    // Hide header when mouse leaves the header area
-    const header = this.shadowRoot.querySelector('.header');
-    if (header) {
-      header.addEventListener('mouseleave', (event) => {
-        if (this.headerHidden && event.clientY > 56) {
-          this._hideHeaderCompletely();
-        }
-      });
-    }
-  }
-
-  _showHeader() {
-    const header = this.shadowRoot.querySelector('.header');
-    const content = this.shadowRoot.querySelector('.content');
-    if (header && this.headerHidden) {
-      header.classList.remove('hidden');
-      content.classList.remove('header-hidden');
-      this.style.gridTemplateRows = 'auto 1fr';
-    }
-  }
-
-  _hideHeaderCompletely() {
-    const header = this.shadowRoot.querySelector('.header');
-    const content = this.shadowRoot.querySelector('.content');
-    if (header && this.headerHidden) {
-      header.classList.add('hidden');
-      content.classList.add('header-hidden');
-      this.style.gridTemplateRows = '0 1fr';
-    }
   }
 
   _onToggleHeader() {
@@ -153,17 +182,16 @@ export class DesktopShell extends LitElement {
   }
 
   render() {
+    console.log('Rendering DesktopShell', this.fullscreen, this.headerPopupVisible, this.headerHidden);
+    this.classList.toggle('fullscreen', this.fullscreen);
     return html`
-      <div class="header">
+      <div class="header ${this.headerPopupVisible ? 'popup-visible' : ''} ${this.headerHidden ? 'hidden' : ''}">
         <img class="logo" src="/assets/vite.svg" alt="Logo" />
         <slot name="navbar" class="navbar"></slot>
         <div class="settings">
           <slot name="theme-selector"></slot>
           <slot name="lang-selector"></slot>
         </div>
-      </div>
-      <div class="header-tabs">
-        <slot name="header-tabs"></slot>
       </div>
       <div class="content">
         <slot name="content"></slot>
