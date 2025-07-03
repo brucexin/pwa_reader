@@ -57,13 +57,27 @@ export class ContentElement extends LitElement {
   }
 
   async _onFullscreenChange() {
-    const isFullscreen = document.fullscreenElement === this;
-    if (isFullscreen) {
-      this.isFullscreen = false;
-    } else {
-      this.isFullscreen = true;
+    if (document.fullscreenElement === null) {
+        this.isFullscreen = false;
     }
-    console.log('Fullscreen change detected', this.isFullscreen);
+    
+      // set 'sp-action-group' to display: none when fullscreen
+      if (this.isFullscreen) {
+        this.classList.add('fullscreen');
+      } else {
+        this.classList.remove('fullscreen');
+      }
+      // Optionally, you can also hide the tabs when in fullscreen
+      const actionGroup = this.shadowRoot.querySelector('sp-action-group');
+      if (actionGroup) {
+        actionGroup.style.display = this.isFullscreen ? 'none' : 'flex';
+      }
+      // Update the layout to fill the screen
+      this.style.gridTemplateRows = this.isFullscreen ? '1fr' : 'auto 1fr';
+      this.style.gridTemplateColumns = this.isFullscreen ? '1fr' : 'auto 1fr';
+    
+    console.log('Fullscreen change detected', document.fullscreenElement, 
+      document.fullscreenElement === this, this.isFullscreen);
   }
 
   async _onToggleFullScreen() {
