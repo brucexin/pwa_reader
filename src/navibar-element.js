@@ -49,6 +49,7 @@ export class PWAReaderNavBar extends LocalizeElement {
         break;
       case 'toggle-fullscreen':
         console.log('Toggle fullscreen clicked');
+        window.dispatchEvent(new CustomEvent('pwa-reader-toggle-fullscreen', { bubbles: true, composed: true }));
         break;
       case 'toggle-sidebar':
         console.log('Toggle sidebar clicked');

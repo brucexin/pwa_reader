@@ -162,6 +162,9 @@ export class DesktopShell extends LitElement {
           <slot name="lang-selector"></slot>
         </div>
       </div>
+      <div class="header-tabs">
+        <slot name="header-tabs"></slot>
+      </div>
       <div class="content">
         <slot name="content"></slot>
       </div>

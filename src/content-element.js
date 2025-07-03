@@ -42,14 +42,6 @@ export class ContentElement extends LitElement {
       padding: calc(var(--swc-scale-factor) * 16px);
       margin: 0;
     }
-    .tab-content {
-      width: 100%;
-      height: 100%;
-      display: none;
-    }
-    .tab-content.active {
-      display: block;
-    }
   `;
 
   constructor() {
@@ -57,8 +49,31 @@ export class ContentElement extends LitElement {
     console.log('content-element initialized');
     window.addEventListener('pwa-reader-file-opened', this._onFileOpened.bind(this));
     window.addEventListener('pwa-reader-folder-opened', this._onFolderOpened.bind(this));
+    window.addEventListener('pwa-reader-toggle-fullscreen', this._onToggleFullScreen.bind(this));
+    window.addEventListener('fullscreenchange', this._onFullscreenChange.bind(this));
     this.openedFiles = [];
     this.selectedTabIndex = 0;
+    this.isFullscreen = false;
+  }
+
+  async _onFullscreenChange() {
+    const isFullscreen = document.fullscreenElement === this;
+    if (isFullscreen) {
+      this.isFullscreen = false;
+    } else {
+      this.isFullscreen = true;
+    }
+    console.log('Fullscreen change detected', this.isFullscreen);
+  }
+
+  async _onToggleFullScreen() {
+    const isFullscreen = document.fullscreenElement === this;
+    if (isFullscreen) {
+      await document.exitFullscreen();
+    } else {
+      await this.requestFullscreen();
+      this.isFullscreen = true;
+    }
   }
 
   async _tryOpenFile(fileName, fileHandle, parentItem) {
@@ -137,7 +152,12 @@ export class ContentElement extends LitElement {
   }
 
   render() {
-    console.log('ContentElement render called, openedFiles:', this.openedFiles, this.selectedTabIndex);
+    // Get the currently selected entry
+    const selectedEntry = this.openedFiles[this.selectedTabIndex];
+    
+    if (!selectedEntry) {
+      return html`<div class="content-area">No files or folders opened</div>`;
+    }
     
     return html`
       <div class="tab-container">
@@ -145,7 +165,7 @@ export class ContentElement extends LitElement {
           ${this.openedFiles.map((entry, index) => {
             console.log(`Rendering tab button ${index}:`, entry.name, entry);
             return html`
-              <sp-action-button 
+              <sp-action-button
                 value="${index}"
                 ?selected=${this.selectedTabIndex === index}
                 @click=${() => this._onTabClick(index)}
@@ -155,33 +175,27 @@ export class ContentElement extends LitElement {
             `;
           })}
         </sp-action-group>
-        
+
         <div class="content-area">
-          ${this.openedFiles.map((entry, index) => {
-            console.log(`Rendering content for ${entry.name} (type: ${entry.type}) with URL:`, entry.fileURL);
-            return html`
-              <div class="tab-content ${this.selectedTabIndex === index ? 'active' : ''}">
-                ${entry.type === 'file' ? html`
-                  <pdf-viewer 
-                    .pdfUrl="${entry.fileURL}"
-                    .fileName="${entry.name}"
-                    .currentIndex="${index}"
-                    .isActive="${this.selectedTabIndex === index}"
-                    @pdf-loaded="${this._onPdfLoaded}"
-                    @pdf-error="${this._onPdfError}">
-                  </pdf-viewer>
-                ` : entry.type === 'folder' ? html`
-                  <folder-viewer 
-                    .name="${entry.name}"
-                    .files="${entry.children}"
-                    .isActive="${this.selectedTabIndex === index}">
-                  </folder-viewer>
-                ` : html`
-                  <div>Unsupported content type: ${entry.type}</div>
-                `}
-              </div>
-            `;
-          })}
+          <!-- Only render the selected tab content -->
+          ${selectedEntry.type === 'file' ? html`
+            <pdf-viewer 
+              .pdfUrl="${selectedEntry.fileURL}"
+              .fileName="${selectedEntry.name}"
+              .currentIndex="${this.selectedTabIndex}"
+              .isActive="${true}"
+              @pdf-loaded="${this._onPdfLoaded}"
+              @pdf-error="${this._onPdfError}">
+            </pdf-viewer>
+          ` : selectedEntry.type === 'folder' ? html`
+            <folder-viewer 
+              .name="${selectedEntry.name}"
+              .files="${selectedEntry.children}"
+              .isActive="${true}">
+            </folder-viewer>
+          ` : html`
+            <div>Unsupported content type: ${selectedEntry.type}</div>
+          `}
         </div>
       </div>
     `;
