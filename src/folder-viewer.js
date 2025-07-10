@@ -35,6 +35,7 @@ export class FolderViewerElement extends LitElement {
 
     .folder-layout {
       display: flex;
+      flex-direction: row-reverse; /* This will reverse the order */
       width: 100%;
       height: 100%;
       gap: 0;
@@ -45,15 +46,16 @@ export class FolderViewerElement extends LitElement {
       max-width: 280px;
       min-width: 200px;
       height: 100%;
-      border-right: 1px solid var(--spectrum-global-color-gray-300);
+      border-left: 1px solid var(--spectrum-global-color-gray-300); /* Changed from border-right */
+      border-right: none; /* Remove the right border */
       overflow-y: auto;
       background-color: var(--spectrum-global-color-gray-50);
-      padding-right: calc(var(--swc-scale-factor) * 16px);
+      padding-left: calc(var(--swc-scale-factor) * 16px); /* Changed from padding-right */
     }
 
     /* Remove padding in fullscreen mode */
     :host([fullscreen]) .sidebar {
-      padding-right: 0;
+      padding-left: 0; /* Changed from padding-right */
     }
 
     .content {
