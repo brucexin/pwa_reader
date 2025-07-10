@@ -41,13 +41,19 @@ export class FolderViewerElement extends LitElement {
     }
 
     .sidebar {
-      flex: 0 0 280px;
+      flex: 0 1 auto;
+      max-width: 280px;
       min-width: 200px;
-      max-width: 400px;
       height: 100%;
       border-right: 1px solid var(--spectrum-global-color-gray-300);
-      overflow: hidden;
+      overflow-y: auto;
       background-color: var(--spectrum-global-color-gray-50);
+      padding-right: calc(var(--swc-scale-factor) * 16px);
+    }
+
+    /* Remove padding in fullscreen mode */
+    :host([fullscreen]) .sidebar {
+      padding-right: 0;
     }
 
     .content {

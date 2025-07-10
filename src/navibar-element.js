@@ -2,6 +2,15 @@ import { msg } from '@lit/localize';
 import { LitElement, html, css } from 'lit';
 import {LocalizeElement} from './localize-element';
 
+// Import spectrum-web-components icons
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-folder-open.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-document.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-column-two-c.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-view-stack.js';
+import '@spectrum-web-components/icon/sp-icon.js';
+
+
 export class PWAReaderNavBar extends LocalizeElement {
   static styles = css`
     :host {
@@ -72,6 +81,7 @@ export class PWAReaderNavBar extends LocalizeElement {
           @click=${this._handleButtonClick}
           size="s"
           quiet>
+          <sp-icon-document slot="icon"></sp-icon-document>
           ${msg('Open File', { 'id': 'nav-open' })}
         </sp-action-button>
         
@@ -80,6 +90,7 @@ export class PWAReaderNavBar extends LocalizeElement {
           @click=${this._handleButtonClick}
           size="s"
           quiet>
+          <sp-icon-folder-open slot="icon"></sp-icon-folder-open>
           ${msg('Open Folder', { 'id': 'nav-open-folder' })}
         </sp-action-button>
         
@@ -88,6 +99,7 @@ export class PWAReaderNavBar extends LocalizeElement {
           @click=${this._handleButtonClick}
           size="s"
           quiet>
+          <sp-icon-full-screen slot="icon"></sp-icon-full-screen>
           ${msg('Toggle Fullscreen', { 'id': 'nav-toggle-fullscreen' })}
         </sp-action-button>
         
@@ -96,6 +108,7 @@ export class PWAReaderNavBar extends LocalizeElement {
           @click=${this._handleButtonClick}
           size="s"
           quiet>
+          <sp-icon-column-two-c slot="icon"></sp-icon-column-two-c>
           ${msg('Toggle Sidebar', { 'id': 'nav-toggle-sidebar' })}
         </sp-action-button>
         
@@ -104,6 +117,7 @@ export class PWAReaderNavBar extends LocalizeElement {
           @click=${this._handleButtonClick}
           size="s"
           quiet>
+          <sp-icon-view-stack slot="icon"></sp-icon-view-stack>
           ${msg('Toggle Header', { 'id': 'nav-toggle-header' })}
         </sp-action-button>
       </div>
