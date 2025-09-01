@@ -1,16 +1,18 @@
-import './my-element.js';
+// import './my-element.js';
+// import './app-imports.js'
 import '@spectrum-web-components/bundle/elements.js';
 import '@spectrum-web-components/theme/sp-theme.js';
 import '@spectrum-web-components/theme/src/themes.js';
 
 import { LitElement, html, css } from 'lit';
 import { configureLocalization, msg, str, updateWhenLocaleChanges } from '@lit/localize';
-import {DesktopShell} from './desktop-shell.js';
-import {ThemeSelector} from './theme-selector.js';
-import {LangSelector} from  './lang-selector.js';
+import './desktop-shell.js';
+import './theme-selector.js';
+import './lang-selector.js';
 // import {PwaReaderSidebar} from './pwa-reader-sidebar.js'
-import {PWAReaderNavBar} from './navibar-element.js';
-import {ContentElement} from './content-element.js';
+import './navibar-element.js';
+import './content-element.js';
+import './file-input.js';
 
 
 // Service worker registration (placeholder)
@@ -19,27 +21,6 @@ import {ContentElement} from './content-element.js';
 //     navigator.serviceWorker.register('/sw.js');
 //   });
 // }
-
-// File/folder open (placeholder)
-window.openLocalFile = async () => {
-  const [fileHandle] = await window.showOpenFilePicker();
-  const file = await fileHandle.getFile();
-  console.log('Opened file:', file.name);
-  window.dispatchEvent(new CustomEvent('pwa-reader-file-opened', {
-    bubbles: true,
-    composed: true,
-    detail: { fileName: file.name, fileHandle }
-  }));
-};
-window.openLocalFolder = async () => {
-  const dirHandle = await window.showDirectoryPicker();
-  console.log('Opened folder:', dirHandle.name);
-  window.dispatchEvent(new CustomEvent('pwa-reader-folder-opened', {
-    bubbles: true,
-    composed: true,
-    detail: { folderName: dirHandle.name, folderHandle:dirHandle }
-  }));
-};
 
 window.addEventListener('pwa-reader-open-file', () => {
   console.log('Open file event triggered');

@@ -1,6 +1,8 @@
 // vite.config.js
 import { defineConfig } from "vite"
 import fs from "fs"
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+
 // import {esModuleLoader} from 'es-module-lexer';
 
 export default defineConfig({
@@ -31,7 +33,15 @@ export default defineConfig({
           next();
         });
       }
-    }
+    },
+    viteStaticCopy({
+      targets: [
+        {
+          src: 'mobile-viewer',
+          dest: ''
+        }
+      ]
+    })
   ],
   server: {
 		allowedHosts: true,
