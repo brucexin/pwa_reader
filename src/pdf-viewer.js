@@ -1,6 +1,6 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css } from '../node_modules/lit';
 
-export class PdfViewerElement extends LitElement {
+export class PdfViewer extends LitElement {
   static styles = css`
     :host {
       display: block;
@@ -47,77 +47,78 @@ export class PdfViewerElement extends LitElement {
   static properties = {
     pdfUrl: { type: String },
     fileName: { type: String },
-    parent: { type: Object },
-    currentIndex: { type: Number },
-    isLoading: { type: Boolean },
     isActive: { type: Boolean },
-    fullscreen: { type: Boolean, reflect: true },
+    fullscreen: { type: Boolean },
+    // NEW: locale support
+    locale: { type: String },
   };
 
   constructor() {
     super();
     this.pdfUrl = '';
     this.fileName = '';
-    this.parent = null;
-    this.currentIndex = 0;
-    this.isLoading = false;
     this.isActive = false;
     this.fullscreen = false;
+    this.locale = navigator.language || 'en-us'; // default
+    // this.locale = 'zh-cn';
+    this.isLoading = false;
+    this._lastLoadedKey = null;
+    this._iframe = null;
   }
 
-  get viewerUrl() {
-    if (!this.pdfUrl) return '';
-    const encodedUrl = encodeURIComponent(this.pdfUrl);
-    return `/mobile-viewer/viewer.html?file=${encodedUrl}`;
+  // Avoid re-render on isActive-only changes so the iframe stays mounted
+  shouldUpdate(changed) {
+    if (changed.size === 1 && changed.has('isActive')) return false;
+    return true;
   }
 
   firstUpdated() {
-    if (this.isActive && this.pdfUrl) {
-      this.isLoading = true;
-      // Simulate loading state briefly
-      setTimeout(() => {
-        this.isLoading = false;
-        this.dispatchEvent(new CustomEvent('pdf-loaded', {
-          detail: { fileName: this.fileName, url: this.pdfUrl }
-        }));
-      }, 500);
-    }
+    this._iframe = this.shadowRoot.querySelector('iframe');
+    if (this.pdfUrl) this._ensureLoaded(true);
   }
 
-  updated(changedProperties) {
-    super.updated(changedProperties);
-    
-    if (changedProperties.has('isActive') && this.isActive && this.pdfUrl) {
-      this.isLoading = true;
-      setTimeout(() => {
-        this.isLoading = false;
-        this.dispatchEvent(new CustomEvent('pdf-loaded', {
-          detail: { fileName: this.fileName, url: this.pdfUrl }
-        }));
-      }, 500);
+  updated(changed) {
+    if (changed.has('pdfUrl') || changed.has('locale')) {
+      this._ensureLoaded(true);
+    }
+    // fullscreen/style-only changes do not reload the PDF
+  }
+
+  // Public API: change viewer locale (e.g., 'en-US', 'zh-CN', 'fr-FR')
+  setLocale(locale) {
+    if (!locale || locale === this.locale) return;
+    this.locale = locale; // triggers updated() -> _ensureLoaded(true)
+  }
+
+  _ensureLoaded(force = false) {
+    if (!this._iframe || !this.pdfUrl) return;
+    const key = `${this.pdfUrl}|${this.locale}`;
+    if (!force && this._lastLoadedKey === key) return;
+
+    this._lastLoadedKey = key;
+    this.isLoading = true;
+
+    // Pass locale to the generic viewer via query param
+    const viewerUrl =
+      `/pdfjs-generic/web/viewer.html?` +
+      `file=${encodeURIComponent(this.pdfUrl)}&` +
+      `locale=${encodeURIComponent(this.locale)}`;
+
+    if (this._iframe.src !== viewerUrl) {
+      this._iframe.src = viewerUrl;
     }
   }
 
   render() {
-    // Only render when active (similar to v-if)
-    if (!this.isActive) {
-      return html`<div class="inactive-placeholder">PDF viewer inactive</div>`;
-    }
-
-    if (!this.pdfUrl) {
-      return html`<div>No PDF URL provided</div>`;
-    }
-
+    // Keep the iframe in the DOM even when inactive to avoid reloads
     return html`
       <div class="loading-container ${this.isLoading ? '' : 'hidden'}">
         <sp-progress-circle size="l" indeterminate></sp-progress-circle>
-        <div class="loading-text">Loading ${this.fileName}...</div>
+        <div class="loading-text">Loading ${this.fileName || ''}...</div>
       </div>
-      
-      <iframe 
-        src="${this.viewerUrl}"
-        class="${this.isLoading ? 'hidden' : ''}"
-        title="PDF Viewer: ${this.fileName}"
+
+      <iframe
+        title="PDF Viewer: ${this.fileName || ''}"
         @load=${this._onIframeLoad}>
       </iframe>
     `;
@@ -126,9 +127,9 @@ export class PdfViewerElement extends LitElement {
   _onIframeLoad() {
     this.isLoading = false;
     this.dispatchEvent(new CustomEvent('pdf-loaded', {
-      detail: { fileName: this.fileName, url: this.pdfUrl }
+      detail: { fileName: this.fileName, url: this.pdfUrl, locale: this.locale }
     }));
   }
 }
 
-customElements.define('pdf-viewer', PdfViewerElement);
+customElements.define('pdf-viewer', PdfViewer);

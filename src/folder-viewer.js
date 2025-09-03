@@ -1,9 +1,9 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css } from '../node_modules/lit';
 import './pdf-viewer.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-flip-horizontal.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-flip-vertical.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen-exit.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-flip-horizontal.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-flip-vertical.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen-exit.js';
 
 
 export class FolderViewerElement extends LitElement {
@@ -97,8 +97,8 @@ export class FolderViewerElement extends LitElement {
   constructor() {
     super();
     this.name = '';
-    this.files = [];
-    this.items = [];
+    this.files = []; // save file handlers of HTML file system api
+    this.items = []; // save opened file details
     this.selectedTabIndex = 0; // Default to the first tab
     this.fullscreen = false;
     this.sidebarHidden = false;

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css } from '../node_modules/lit';
 import './pdf-viewer.js';
 import './folder-viewer.js';
 
@@ -44,6 +44,14 @@ export class ContentElement extends LitElement {
       padding: calc(var(--swc-scale-factor) * 16px);
       margin: 0;
     }
+    /* Keep instances alive; hide inactive panes only */
+    .tab-pane {
+      width: 100%;
+      height: 100%;
+    }
+    .tab-pane[hidden] {
+      display: none !important;
+    }
   `;
 
   constructor() {
@@ -53,7 +61,7 @@ export class ContentElement extends LitElement {
     window.addEventListener('pwa-reader-folder-opened', this._onFolderOpened.bind(this));
     window.addEventListener('pwa-reader-toggle-sidebar', this._onToggleSidebar.bind(this));
     window.addEventListener('fullscreenchange', this._onFullscreenChange.bind(this));
-    this.openedFiles = [];
+    this.openedFiles = []; // save all opened file detail, it has two type: file and folder.
     this.selectedTabIndex = 0;
     this.isFullscreen = false;
     this.sidebarHidden = false;
@@ -221,22 +229,23 @@ export class ContentElement extends LitElement {
   }
 
   render() {
-    // Get the currently selected entry
-    const selectedEntry = this.openedFiles[this.selectedTabIndex];
-    
-    if (!selectedEntry) {
+    // When no tabs, show empty state
+    if (!this.openedFiles || this.openedFiles.length === 0) {
       return html`<div class="content-area">No files or folders opened</div>`;
     }
-    
+
+    const selectedIndex = this.selectedTabIndex;
+    const selectedEntry = this.openedFiles[selectedIndex];
+
     return html`
       <div class="tab-container">
-        <sp-action-group selects="single" selected="[${this.selectedTabIndex}]">
+        <sp-action-group selects="single" selected="[${selectedIndex}]">
           ${this.openedFiles.map((entry, index) => {
             console.log(`Rendering tab button ${index}:`, entry.name, entry);
             return html`
               <sp-action-button
                 value="${index}"
-                ?selected=${this.selectedTabIndex === index}
+                ?selected=${selectedIndex === index}
                 @click=${() => this._onTabClick(index)}
               >
                 ${entry.name}
@@ -246,28 +255,32 @@ export class ContentElement extends LitElement {
         </sp-action-group>
 
         <div class="content-area">
-          <!-- Only render the selected tab content -->
-          ${selectedEntry.type === 'file' ? html`
-            <pdf-viewer 
-              .pdfUrl="${selectedEntry.fileURL}"
-              .fileName="${selectedEntry.name}"
-              .currentIndex="${this.selectedTabIndex}"
-              .isActive="${true}"
-              ?fullscreen="${this.isFullscreen}"
-              @pdf-loaded="${this._onPdfLoaded}"
-              @pdf-error="${this._onPdfError}">
-            </pdf-viewer>
-          ` : selectedEntry.type === 'folder' ? html`
-            <folder-viewer 
-              .name="${selectedEntry.name}"
-              .files="${selectedEntry.children}"
-              .isActive="${true}"
-              ?fullscreen="${this.isFullscreen}"
-              ?sidebarHidden="${this.sidebarHidden}">
-            </folder-viewer>
-          ` : html`
-            <div>Unsupported content type: ${selectedEntry.type}</div>
-          `}
+          <!-- Render all tabs once; hide non-selected -->
+          ${this.openedFiles.map((entry, index) => html`
+            <div class="tab-pane" ?hidden=${selectedIndex !== index}>
+              ${entry.type === 'file' ? html`
+                <pdf-viewer 
+                  .pdfUrl="${entry.fileURL}"
+                  .fileName="${entry.name}"
+                  .currentIndex="${index}"
+                  .isActive="${selectedIndex === index}"
+                  ?fullscreen="${this.isFullscreen}"
+                  @pdf-loaded="${this._onPdfLoaded}"
+                  @pdf-error="${this._onPdfError}">
+                </pdf-viewer>
+              ` : entry.type === 'folder' ? html`
+                <folder-viewer 
+                  .name="${entry.name}"
+                  .files="${entry.children}"
+                  .isActive="${selectedIndex === index}"
+                  ?fullscreen="${this.isFullscreen}"
+                  ?sidebarHidden="${this.sidebarHidden}">
+                </folder-viewer>
+              ` : html`
+                <div>Unsupported content type: ${entry.type}</div>
+              `}
+            </div>
+          `)}
         </div>
       </div>
     `;

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { LitElement, html, css } from '../node_modules/lit';
 // import { ThemeSelector } from './theme-selector';
 
 export class PwaReaderSidebar extends LitElement {

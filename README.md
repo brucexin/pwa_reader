@@ -1,10 +1,16 @@
 # PWA File Viewer
+A practical project for view single pdf file or pdf file folder lived in local disk
 
+## Technology Stack
 A Vite + Lit project using spectrum-web-components, with:
 - Service worker for static file caching
 - Local file/folder access (no server upload/download)
 - i18n (multi-language) support
 - UI theme switching
+- pdf.js
+
+## Compatibility
+It only test on Chromium based browser
 
 ## Getting Started
 

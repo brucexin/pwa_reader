@@ -1,14 +1,12 @@
-// import './my-element.js';
-// import './app-imports.js'
-import '@spectrum-web-components/bundle/elements.js';
-import '@spectrum-web-components/theme/sp-theme.js';
-import '@spectrum-web-components/theme/src/themes.js';
+import '../node_modules/@spectrum-web-components/bundle/elements.js';
+// import '../node_modules/@spectrum-web-components/theme/sp-theme.js';
+// import '../node_modules/@spectrum-web-components/theme/src/themes.js';
 
-import { LitElement, html, css } from 'lit';
-import { configureLocalization, msg, str, updateWhenLocaleChanges } from '@lit/localize';
-import './desktop-shell.js';
-import './theme-selector.js';
-import './lang-selector.js';
+import { LitElement, html, css } from '../node_modules/lit';
+import { configureLocalization, msg, str, updateWhenLocaleChanges } from '../node_modules/@lit/localize';
+import {DesktopShell} from './desktop-shell.js';
+import {ThemeSelector} from './theme-selector.js';
+import {LangSelector} from  './lang-selector.js';
 // import {PwaReaderSidebar} from './pwa-reader-sidebar.js'
 import './navibar-element.js';
 import './content-element.js';

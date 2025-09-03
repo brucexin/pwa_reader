@@ -1,4 +1,4 @@
-import {msg, configureLocalization} from '@lit/localize';
+import {msg, configureLocalization} from '../node_modules/@lit/localize';
 
 export const sourceLocale = 'en';
 export const targetLocales = ['zh', 'fr'];

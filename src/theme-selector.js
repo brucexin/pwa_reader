@@ -1,8 +1,8 @@
-import '@spectrum-web-components/theme/sp-theme.js';
-import '@spectrum-web-components/theme/src/themes.js';
+// import '../node_modules/@spectrum-web-components/theme/sp-theme.js';
+// import '../node_modules/@spectrum-web-components/theme/src/themes.js';
 
-import { msg } from '@lit/localize';
-import { LitElement, html, css } from 'lit';
+import { msg } from '../node_modules/@lit/localize';
+import { LitElement, html, css } from '../node_modules/lit';
 import { LocalizeElement } from './localize-element';
 
 export class ThemeSelector extends LocalizeElement  {

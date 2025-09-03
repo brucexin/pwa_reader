@@ -1,4 +1,4 @@
-import { updateWhenLocaleChanges } from '@lit/localize';
+import { updateWhenLocaleChanges } from '../node_modules/@lit/localize';
 
 import { LitElement, html, css } from 'lit';
 

@@ -1,14 +1,15 @@
-import { msg } from '@lit/localize';
-import { LitElement, html, css } from 'lit';
+import { msg } from '../node_modules/@lit/localize';
+import { LitElement, html, css } from '../node_modules/lit';
 import {LocalizeElement} from './localize-element';
 
 // Import spectrum-web-components icons
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-folder-open.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-document.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-column-two-c.js';
-import '@spectrum-web-components/icons-workflow/icons/sp-icon-view-stack.js';
-import '@spectrum-web-components/icon/sp-icon.js';
+// import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-folder-open.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-document.js';
+// import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-full-screen.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-column-two-c.js';
+import '../node_modules/@spectrum-web-components/icons-workflow/icons/sp-icon-view-stack.js';
+// import '../node_modules/@spectrum-web-components/icon/sp-icon.js';
+// import '@spectrum-web-components/icons/sp-icons-medium.js';
 
 
 export class PWAReaderNavBar extends LocalizeElement {

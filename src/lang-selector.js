@@ -1,5 +1,5 @@
-import { msg, updateWhenLocaleChanges } from '@lit/localize';
-import { LitElement, html, css } from 'lit';
+import { msg, updateWhenLocaleChanges } from '../node_modules/@lit/localize';
+import { LitElement, html, css } from '../node_modules/lit';
 import {LocalizeElement} from './localize-element';
 
 export class LangSelector extends LocalizeElement {
